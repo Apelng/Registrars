@@ -101,7 +101,17 @@ const respond = (statusCode, body) => ({
     body: JSON.stringify(body)
 });
 
+// Switched off because of spam. While false, no email is sent to anyone.
+// To restore, set to true and restore the form's submit script in contact.html.
+const CONTACT_FORM_ENABLED = false;
+
 exports.handler = async (event) => {
+    if (!CONTACT_FORM_ENABLED) {
+        return respond(503, {
+            error: 'Contact Us is unavailable right now. Please email us or call +234 704 612 6698.'
+        });
+    }
+
     // Only allow POST requests
     if (event.httpMethod !== 'POST') {
         return respond(405, { error: 'Method Not Allowed' });

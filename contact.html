@@ -194,7 +194,7 @@
                                     </div>
                                 </div>
                                 <div class="col-lg-7">
-                            <form id="contactForm">
+                            <form id="contactForm" novalidate>
                                 <div class="row">
                                     <div class="col-md-6 mil-mb-30">
                                         <input class="mil-input mil-up" type="text" placeholder="Name" name="name" required>
@@ -220,9 +220,9 @@
                                     <button type="submit" class="mil-btn mil-m" style="cursor:pointer">Send Message</button>
                                 </div>
                             </form>
-                            <div class="alert-success" role="status" style="display: none; background: #d4edda; color: #155724; padding: 15px 20px; border-radius: 8px; margin-top: 20px;">
-                                <h5 style="margin: 0 0 5px;">Thank you, your message has been received.</h5>
-                                <p style="margin: 0; font-size: 14px;">We have sent a confirmation to your email. Our team will reply within 24 hours on business days (Monday &ndash; Friday).</p>
+                            <div id="contactUnavailable" role="alert" style="display: none; background: #fff3cd; color: #664d03; padding: 15px 20px; border-radius: 8px; margin-top: 20px;">
+                                <h5 style="margin: 0 0 5px;">Contact Us is unavailable right now.</h5>
+                                <p style="margin: 0; font-size: 14px;">Your message was not sent. Please email us, or call us on <a href="tel:+2347046126698" style="text-decoration: underline;">+234 704 612 6698</a>.</p>
                             </div>
                         </div>
                     </div>
@@ -248,55 +248,14 @@
 
 
 <script>
-document.getElementById('contactForm').addEventListener('submit', async (e) => {
+// The contact form is switched off: nothing is sent. The form is not reset,
+// so visitors can still copy what they typed.
+document.getElementById('contactForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    
-    const form = e.target;
-    const submitButton = form.querySelector('button[type="submit"]');
-    const successAlert = document.querySelector('.alert-success');
-    
-    // Disable button to prevent multiple submissions
-    submitButton.disabled = true;
-    submitButton.textContent = 'Sending...';
-    
-    try {
-        const formData = {
-            name: form.name.value,
-            email: form.email.value,
-            phone: form.phone.value,
-            message: form.message.value
-        };
 
-        // Adjust the endpoint URL based on your Netlify function name
-        const response = await fetch('/.netlify/functions/send-email', {
-            method: 'POST',
-            headers: {  
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formData)
-        });
-
-        if (!response.ok) {
-            throw new Error('Network response was not ok');
-        }
-
-        // Show success message
-        successAlert.style.display = 'block';
-        form.reset();
-        
-        // Hide success message after 5 seconds
-        successAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(() => {
-            successAlert.style.display = 'none';
-        }, 10000);
-        
-    } catch (error) {
-        console.error('Error:', error);
-        alert('There was an error sending your message. Please try again.');
-    } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = 'Send Message';
-    }
+    const notice = document.getElementById('contactUnavailable');
+    notice.style.display = 'block';
+    notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 </script>
     <!-- jquery js -->
