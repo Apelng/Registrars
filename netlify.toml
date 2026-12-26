@@ -1,0 +1,18 @@
+# ---------------------------------------------------------------------------
+# Security response headers (applied by Netlify to every response).
+#
+# The CSP here is deliberately limited to directives that block clickjacking,
+# <base>-tag hijacking and plugin content without restricting which scripts,
+# styles or widgets the pages load. Build/publish/functions settings are NOT
+# set in this file, so the Netlify dashboard settings keep applying.
+# ---------------------------------------------------------------------------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+    Strict-Transport-Security = "max-age=31536000"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+    Content-Security-Policy = "base-uri 'self'; object-src 'none'; frame-ancestors 'none'"

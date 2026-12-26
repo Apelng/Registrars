@@ -5,7 +5,8 @@ const escapeHtml = (value = '') =>
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 
 // Notification email that arrives in the registrars inbox
 const createEmailTemplate = (data) => {
@@ -130,11 +131,23 @@ exports.handler = async (event) => {
         return respond(400, { error: 'Invalid JSON body' });
     }
 
-    // Validate required fields
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        return respond(400, { error: 'Invalid request body' });
+    }
+
+    // Validate required fields. Every field must be a plain string of sane
+    // length: the confirmation email below is sent to whatever address is given.
+    const LIMITS = { name: 100, email: 254, phone: 40, message: 5000 };
+    for (const key of Object.keys(LIMITS)) {
+        if (data[key] === undefined || data[key] === null || data[key] === '') continue;
+        if (typeof data[key] !== 'string') return respond(400, { error: `Invalid ${key}` });
+        data[key] = data[key].trim();
+        if (data[key].length > LIMITS[key]) return respond(400, { error: `${key} is too long` });
+    }
     if (!data.email || !data.message) {
         return respond(400, { error: 'Email and message are required fields' });
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email))) {
+    if (!/^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(data.email)) {
         return respond(400, { error: 'Please provide a valid email address' });
     }
 
